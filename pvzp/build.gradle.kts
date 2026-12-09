@@ -4,8 +4,9 @@ import org.gradle.api.tasks.SourceSetContainer
 
 plugins {
     id("cn.enaium.fabricpvz.loom")
+    // The PvZ module is published to Maven Central as its own artifact (`fabric-gui-imgui-pvzp`)
+    // and as a GitHub release through the mod publish plugin (GitHub only).
     id("pvzp-publish")
-    // The PvZ module is published to Maven Central as its own artifact (`fabric-gui-imgui-pvzp`).
     id("maven-central-publish")
 }
 
@@ -31,6 +32,12 @@ val imguiModules = listOf(
     "imgui-java-natives-macos",
 )
 
+// A Maven Central publication is a library artifact: its runtime is declared in the POM, so its
+// jar must not nest the ImGui jars. The mod release (publishMods) keeps nesting them for players.
+val publishingToMaven = gradle.startParameter.taskNames.any {
+    it.split(":").any { part -> part.startsWith("publishToMaven") }
+}
+
 dependencies {
     // The game distribution this mod is built against (the version package of PvZ-Portable's release).
     pvz("cn.enaium.fabricpvz:pvz-portable:1.2.5")
@@ -44,19 +51,15 @@ dependencies {
 
     // The ImGui runtime: the binding, the LWJGL3 platform module (which carries the SDL3 backend this
     // mod drives, `imgui.sdl3.ImGuiImplSdl3`) and the native libraries of the three desktop
-    // platforms - the same artifacts the Minecraft modules declare. They travel *nested* in this
-    // mod's jar (`include` below), not merged into it: nesting is what a mod jar does with another
-    // mod, it keeps the jar's own classes its own, and the runtime's LWJGL version never shadows the
-    // game's (3.4.3). `runtimeOnly` (transitive) keeps the development run, which launches from the
-    // source-set output, seeing them; players get the nested copies. The imgui artifacts themselves
-    // carry no LWJGL classes. The toolchain nests an included jar that carries no `fabric.mod.json`
-    // (these are libraries, not mods) with a generated minimal one, so the loader reads each of them
-    // as a mod of its own instead of dropping it.
+    // platforms - the same artifacts the Minecraft modules declare. The release jar nests them so
+    // players get the runtime; a Maven Central publication declares them in the POM instead.
     for (module in imguiModules) {
         val coordinate = "io.github.spair:$module:$imguiVersion"
         compileOnly(coordinate)
         runtimeOnly(coordinate)
-        add("include", coordinate)
+        if (!publishingToMaven) {
+            add("include", coordinate)
+        }
     }
 }
 
