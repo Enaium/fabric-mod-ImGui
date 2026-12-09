@@ -32,6 +32,7 @@ import imgui.ImFontAtlas;
 import imgui.ImGui;
 import imgui.ImVec4;
 import imgui.type.ImInt;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -113,7 +114,8 @@ public class ImGuiImplBlaze3D {
         // Shaders are only resolvable once the initial resource reload has finished;
         // keep retrying every frame instead of crashing or giving up
         if (compiledPipeline == null || compiledPipeline.isClosed()) {
-            compiledPipeline = RenderSystem.getCompiledPipelineNullable(renderPipeline);
+            compiledPipeline = RenderSystem.getCompiledPipelineNullable(
+                    renderPipeline, RenderPassLayouts.COLOR_ONLY.subpass(0));
         }
         if (!isReady()) {
             return;
@@ -158,7 +160,8 @@ public class ImGuiImplBlaze3D {
                 .build();
 
         // Compile pipeline using RenderSystem's pipeline cache
-        compiledPipeline = RenderSystem.getCompiledPipelineNullable(renderPipeline);
+        compiledPipeline = RenderSystem.getCompiledPipelineNullable(
+                renderPipeline, RenderPassLayouts.COLOR_ONLY.subpass(0));
 
         if (compiledPipeline == null) {
             LOGGER.error("Failed to compile ImGui pipeline! Shaders may be missing from resources.");

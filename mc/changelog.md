@@ -17,13 +17,3 @@
 - Find the fonts of a Linux system: the file of a collection is not named after the family, the font of
   `NotoSansCJK-VF.ttc` for example is `Noto Sans CJK SC`, so the faces of a collection are read when the
   name of the file does not match, and the regular face of a family is tried before the other weights.
-
-# 1.2.1
-
-* The SDL text input is started and stopped with the focus of a text field. Without it an interface
-  only receives the keys (deleting for example) but never a typed character on the Minecraft
-  versions that use SDL for their window (26.3, 26.4).
-
-## 🆕 Features
-
-- Texture support

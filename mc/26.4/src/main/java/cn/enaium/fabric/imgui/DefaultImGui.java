@@ -34,6 +34,7 @@ import imgui.flag.ImGuiConfigFlags;
 import imgui.gl3.ImGuiImplGl3;
 import imgui.sdl3.ImGuiImplSdl3;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPassLayouts;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GL30;
@@ -124,6 +125,7 @@ public class DefaultImGui extends ImGuiService {
             // Create render pass on the framebuffer color texture and render ImGui
             try (RenderPass renderPass = encoder.createRenderPass(
                     () -> "ImGui",
+                    RenderPassLayouts.COLOR_ONLY,
                     framebuffer.getColorTextureView(),
                     Optional.empty())) {
                 imGuiImplBlaze3D.renderDrawData(drawData, renderPass);
