@@ -10,11 +10,9 @@ plugins {
     id("maven-central-publish")
 }
 
-// The module's own version, from `pvzp/gradle.properties` (the repository's `version` is the
-// Minecraft mod line's, kept in `mc/`). A project-directory gradle.properties sets the project
-// version itself; `providers.gradleProperty` only reads the root/user-home files. The ImGui runtime
-// is the suffix, as in the MC modules.
-val baseVersion = version.toString()
+// The repository's global version, from the root `gradle.properties`. The ImGui runtime is the
+// suffix, as in the MC modules.
+val baseVersion = rootProject.version.toString()
 val imguiVersion = libs.versions.imgui.get()
 version = "$baseVersion+imgui.$imguiVersion"
 

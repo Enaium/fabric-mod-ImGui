@@ -1,16 +1,12 @@
-import java.util.Properties
-
 plugins {
     java
     `java-library`
 }
 
 // The core is game independent: its compiled classes and resources are the shared output every
-// platform module (mc and pvzp) merges into its own jar. It is never published as an artifact of its
-// own - there is nothing to resolve it as a dependency, by design.
-val mcVersion = Properties().apply {
-    rootProject.file("mc/gradle.properties").inputStream().use { load(it) }
-}.getProperty("version")
+// platform module (mc and pvzp) merges into its own jar. The `:api` module publishes those classes
+// as a standalone library; core itself is not published.
+val mcVersion = rootProject.version.toString()
 
 version = "$mcVersion+imgui.${libs.versions.imgui.get()}"
 

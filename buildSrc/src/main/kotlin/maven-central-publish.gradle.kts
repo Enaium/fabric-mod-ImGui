@@ -4,10 +4,9 @@ import com.vanniktech.maven.publish.JavadocJar
 /**
  * Maven Central publication of this repository's library artifacts.
  *
- * <p>Every module publishes as the same artifact, `fabric-gui-imgui`; what distinguishes the target
- * is the classifier of the published jar (`mc` for the Minecraft modules, `pvzp` for the
- * PvZ-Portable module, `core` for the game independent core the Minecraft modules are built from),
- * alongside the version that names the game.
+ * <p>The game modules publish as `fabric-gui-imgui` with the target classifier (`mc` for the
+ * Minecraft modules, `pvzp` for the PvZ-Portable module); the shared API publishes as
+ * `fabric-gui-imgui-api` without a classifier.
  */
 plugins {
     // The `base` variant only installs the `mavenPublishing` extension; the publication is set up
@@ -19,6 +18,8 @@ afterEvaluate {
     // The modules apply this script before they set their version (the Minecraft modules get theirs
     // from the multi-game build), hence the deferred read.
     val isPvz = project.path == ":pvzp"
+    val isApi = project.path == ":api"
+    val artifactId = if (isApi) "${rootProject.name}-api" else rootProject.name
     val targetClassifier = when {
         isPvz -> "pvzp"
         else -> "mc"
@@ -44,13 +45,13 @@ afterEvaluate {
 
         coordinates(
             groupId = rootProject.group.toString(),
-            artifactId = rootProject.name,
+            artifactId = artifactId,
             version = project.version.toString()
         )
 
         pom {
-            name = "Fabric Gui ImGui"
-            description = "Fabric Gui Library"
+            name = if (isApi) "Fabric Gui ImGui API" else "Fabric Gui ImGui"
+            description = if (isApi) "Fabric Gui ImGui API" else "Fabric Gui Library"
             url = "https://github.com/Enaium/fabric-mod-ImGui"
             licenses {
                 license {
@@ -71,18 +72,20 @@ afterEvaluate {
             }
         }
     }
-    val disableObfuscation = findProperty("fabric.loom.disableObfuscation")?.toString()?.toBoolean() ?: false
-    val jarTask = if (isPvz || disableObfuscation) "jar" else "remapJar"
-    // The Java component publishes its main jar without a classifier, while this library is
-    // addressed by the target classifier. Move the classifier onto the component itself: the
-    // publication then carries one jar at that classifier and the module metadata points to it,
-    // instead of publishing an unclassified copy next to the classified artifact.
-    val artifactTask = tasks.named(jarTask)
-    listOf("apiElements", "runtimeElements").forEach { configurationName ->
-        configurations.named(configurationName) {
-            outgoing.artifacts.clear()
-            outgoing.artifact(artifactTask) {
-                classifier = targetClassifier
+    if (!isApi) {
+        val disableObfuscation = findProperty("fabric.loom.disableObfuscation")?.toString()?.toBoolean() ?: false
+        val jarTask = if (isPvz || disableObfuscation) "jar" else "remapJar"
+        // The Java component publishes its main jar without a classifier, while this library is
+        // addressed by the target classifier. Move the classifier onto the component itself: the
+        // publication then carries one jar at that classifier and the module metadata points to it,
+        // instead of publishing an unclassified copy next to the classified artifact.
+        val artifactTask = tasks.named(jarTask)
+        listOf("apiElements", "runtimeElements").forEach { configurationName ->
+            configurations.named(configurationName) {
+                outgoing.artifacts.clear()
+                outgoing.artifact(artifactTask) {
+                    classifier = targetClassifier
+                }
             }
         }
     }

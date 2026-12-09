@@ -10,9 +10,8 @@ fmg {
 }
 
 val imguiVersion = libs.versions.imgui.get()
-// The MC modules' own version is this project's (`mc/gradle.properties`); the root build no
-// longer carries a version of its own.
-val mcVersion = version.toString()
+// The MC modules' own version is the repository's global version (`gradle.properties` at the root).
+val mcVersion = rootProject.version.toString()
 
 subprojects {
     apply(plugin = "mc-publish")

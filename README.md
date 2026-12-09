@@ -47,6 +47,12 @@ repositories {
 }
 ```
 
+Common API:
+
+```kotlin
+implementation("cn.enaium:fabric-gui-imgui-api:<version>")
+```
+
 ### For Players
 
 Download from:

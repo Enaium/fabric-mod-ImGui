@@ -1,6 +1,7 @@
 rootProject.name = "fabric-gui-imgui"
 
 include(":core")
+include(":api")
 include(":pvzp")
 include(":mc:26.4")
 include(":mc:26.3")
