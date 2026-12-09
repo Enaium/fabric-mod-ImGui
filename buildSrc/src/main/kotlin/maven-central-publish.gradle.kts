@@ -73,9 +73,15 @@ afterEvaluate {
     }
     val disableObfuscation = findProperty("fabric.loom.disableObfuscation")?.toString()?.toBoolean() ?: false
     val jarTask = if (isPvz || disableObfuscation) "jar" else "remapJar"
-    extensions.configure(PublishingExtension::class.java) {
-        publications.named("maven", MavenPublication::class.java) {
-            artifact(tasks.named(jarTask)) {
+    // The Java component publishes its main jar without a classifier, while this library is
+    // addressed by the target classifier. Move the classifier onto the component itself: the
+    // publication then carries one jar at that classifier and the module metadata points to it,
+    // instead of publishing an unclassified copy next to the classified artifact.
+    val artifactTask = tasks.named(jarTask)
+    listOf("apiElements", "runtimeElements").forEach { configurationName ->
+        configurations.named(configurationName) {
+            outgoing.artifacts.clear()
+            outgoing.artifact(artifactTask) {
                 classifier = targetClassifier
             }
         }

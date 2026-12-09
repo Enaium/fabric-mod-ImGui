@@ -12,11 +12,16 @@ plugins {
 afterEvaluate {
 
     val disableObfuscation = properties.getOrDefault("fabric.loom.disableObfuscation", false).toString().toBoolean()
+    val jarTask = tasks.named<AbstractArchiveTask>(if (disableObfuscation) "jar" else "remapJar")
+    // The mod release file carries the same classifier as the Maven artifact.
+    if (gradle.startParameter.taskNames.any { it.split(":").any { part -> part == "publishMods" } }) {
+        jarTask.configure { archiveClassifier.set("mc") }
+    }
 
     publishMods {
         val minecraftVersion = properties["minecraft.version"].toString()
         val modern = VersionNumber.parse(minecraftVersion) >= VersionNumber.parse("1.14")
-        file = tasks.named<AbstractArchiveTask>(if (disableObfuscation) "jar" else "remapJar").get().archiveFile.get()
+        file = jarTask.get().archiveFile.get()
         type = STABLE
         displayName = "fabric-gui-imgui ${project.version}"
         changelog = rootProject.file("mc/changelog.md").readText(Charsets.UTF_8)
@@ -49,7 +54,7 @@ afterEvaluate {
         }
 
         tasks.withType<PublishModTask>().configureEach {
-            dependsOn(tasks.named(if (disableObfuscation) "jar" else "remapJar"))
+            dependsOn(jarTask)
         }
     }
 }

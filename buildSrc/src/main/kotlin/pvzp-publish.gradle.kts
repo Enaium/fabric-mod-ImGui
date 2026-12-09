@@ -1,18 +1,28 @@
 import me.modmuss50.mpp.PublishModTask
 
 /**
- * Publishing of a PvZ-Portable module: the built jar as a GitHub release.
+ * Publishing of a PvZ-Portable module as a GitHub release.
  *
- * <p>PvZ modules are not on CurseForge, Modrinth or Maven Central - their distribution is the
- * repository's releases - so this plugin configures that one channel, and only that one.
+ * <p>GitHub is the only mod release channel for PvZ modules; Maven Central is configured separately
+ * by `maven-central-publish`. CurseForge and Modrinth are not used.
  */
 plugins {
     id("me.modmuss50.mod-publish-plugin")
 }
 
 afterEvaluate {
+    val jarTask = tasks.named<AbstractArchiveTask>("jar")
+    // The mod release file is the full artifact name with the classifier at the end, matching the
+    // Maven Central artifact: fabric-gui-imgui-<version>-pvzp.jar.
+    if (gradle.startParameter.taskNames.any { it.split(":").any { part -> part == "publishMods" } }) {
+        jarTask.configure {
+            archiveBaseName.set(rootProject.name)
+            archiveClassifier.set("pvzp")
+        }
+    }
+
     publishMods {
-        file = tasks.named<AbstractArchiveTask>("jar").get().archiveFile.get()
+        file = jarTask.get().archiveFile.get()
         type = STABLE
         displayName = "fabric-gui-imgui-pvzp ${project.version}"
         changelog = rootProject.file("pvzp/changelog.md").readText(Charsets.UTF_8)
@@ -26,7 +36,7 @@ afterEvaluate {
         }
 
         tasks.withType<PublishModTask>().configureEach {
-            dependsOn(tasks.named("jar"))
+            dependsOn(jarTask)
         }
     }
 }
