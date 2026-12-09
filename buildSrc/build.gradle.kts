@@ -26,4 +26,7 @@ dependencies {
     api(libs.publish)
     api(libs.maven)
     api(libs.fmg)
+    // The PvZ mod toolchain (`:pvzp`). 1.0.16 is on the Gradle Plugin Portal; `repositories` above
+    // resolves the plugin marker from it, the same way a mod build resolves the plugin by id.
+    api(libs.pvz.loom)
 }

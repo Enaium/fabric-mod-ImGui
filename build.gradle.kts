@@ -1,6 +1,5 @@
 allprojects {
     group = "cn.enaium"
-    version = rootProject.property("version").toString()
 
     repositories {
         mavenCentral()

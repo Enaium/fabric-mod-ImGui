@@ -4,6 +4,7 @@ publish = "0.8.4"
 fmg = "0.0.7"
 imgui = "1.92.7.1"
 maven = "0.35.0"
+pvz-loom = "1.0.16"
 
 [libraries]
 loom = { module = "net.fabricmc:fabric-loom", version.ref = "loom" }
@@ -11,7 +12,9 @@ legacy-looming = { module = "net.legacyfabric:legacy-looming", version.ref = "lo
 publish = { module = "me.modmuss50.mod-publish-plugin:me.modmuss50.mod-publish-plugin.gradle.plugin", version.ref = "publish" }
 maven = { module = "com.vanniktech:gradle-maven-publish-plugin", version.ref = "maven" }
 fmg = { module = "cn.enaium.fabric-multi-game:cn.enaium.fabric-multi-game.gradle.plugin", version.ref = "fmg" }
+pvz-loom = { module = "cn.enaium.fabricpvz.loom:cn.enaium.fabricpvz.loom.gradle.plugin", version.ref = "pvz-loom" }
 imgui-java-binding = { module = "io.github.spair:imgui-java-binding", version.ref = "imgui" }
+imgui-java-app = { module = "io.github.spair:imgui-java-app", version.ref = "imgui" }
 imgui-java-natives-windows = { module = "io.github.spair:imgui-java-natives-windows", version.ref = "imgui" }
 imgui-java-natives-linux = { module = "io.github.spair:imgui-java-natives-linux", version.ref = "imgui" }
 imgui-java-natives-macos = { module = "io.github.spair:imgui-java-natives-macos", version.ref = "imgui" }

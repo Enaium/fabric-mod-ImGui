@@ -20,7 +20,7 @@
   ],
   "depends": {
     "fabricloader": "*",
-    "minecraft": "@minecraft_version@",
+    "@game_id@": "@game_version@",
     "java": ">=@java_version@"
   },
   "suggests": {

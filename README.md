@@ -30,13 +30,13 @@ releases.
 Add this dependency to your `build.gradle.kts`:
 
 ```kotlin
-modImplementation("cn.enaium:fabric-gui-imgui:<version>")
+modImplementation("cn.enaium:fabric-gui-imgui:<version>:<mc/pvzp>")
 ```
 
 26.1+:
 
 ```kotlin
-implementation("cn.enaium:fabric-gui-imgui:<version>")
+implementation("cn.enaium:fabric-gui-imgui:<version>:<mc/pvzp>")
 ```
 
 1.12.2-:

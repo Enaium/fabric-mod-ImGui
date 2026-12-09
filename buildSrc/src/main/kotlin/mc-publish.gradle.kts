@@ -4,7 +4,9 @@ import org.gradle.util.internal.VersionNumber
 plugins {
     java
     id("me.modmuss50.mod-publish-plugin")
-    id("com.vanniktech.maven.publish")
+    // Maven Central is a separate concern and a separate script; every Minecraft module is
+    // published there as well as on the mod platforms.
+    id("maven-central-publish")
 }
 
 afterEvaluate {
@@ -17,7 +19,7 @@ afterEvaluate {
         file = tasks.named<AbstractArchiveTask>(if (disableObfuscation) "jar" else "remapJar").get().archiveFile.get()
         type = STABLE
         displayName = "fabric-gui-imgui ${project.version}"
-        changelog = rootProject.file("changelog.md").readText(Charsets.UTF_8)
+        changelog = rootProject.file("mc/changelog.md").readText(Charsets.UTF_8)
         modLoaders.add("fabric")
 
         curseforge {
@@ -43,46 +45,11 @@ afterEvaluate {
             repository = "Enaium/fabric-mod-ImGui"
             accessToken = providers.gradleProperty("github.token")
             commitish = "master"
+            tagName.set("${project.version}-mc")
         }
 
         tasks.withType<PublishModTask>().configureEach {
             dependsOn(tasks.named(if (disableObfuscation) "jar" else "remapJar"))
-        }
-    }
-
-    mavenPublishing {
-
-        publishToMavenCentral(automaticRelease = true)
-
-        signAllPublications()
-
-        coordinates(
-            groupId = project.group.toString(),
-            artifactId = rootProject.name,
-            version = project.version.toString()
-        )
-
-        pom {
-            name = "Fabric Gui ImGui"
-            description = "Minecraft Gui Library"
-            url = "https://github.com/Enaium/fabric-mod-ImGui"
-            licenses {
-                license {
-                    name = "The Apache License, Version 2.0"
-                    url = "http://www.apache.org/licenses/LICENSE-2.0.txt"
-                }
-            }
-            developers {
-                developer {
-                    name = "Enaium"
-                    url = "https://github.com/Enaium"
-                }
-            }
-            scm {
-                connection.set("scm:git:git://github.com/Enaium/fabric-mod-ImGui.git")
-                developerConnection.set("scm:git:ssh://github.com/Enaium/fabric-mod-ImGui.git")
-                url.set("https://github.com/Enaium/fabric-mod-ImGui")
-            }
         }
     }
 }
